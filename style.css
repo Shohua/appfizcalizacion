@@ -313,3 +313,21 @@ body {
     color: #6c757d;
     margin-top: 4px;
 }
+
+/* ── Observaciones guardadas (por pregunta y panel general) ── */
+#panelObservaciones .card-header { cursor: pointer; }
+.obs-pregunta-lista { margin-top: 8px; }
+.obs-grupo { margin-bottom: 16px; }
+.obs-grupo-titulo { font-weight: 600; color: #2c3e50; margin-bottom: 8px; }
+.obs-item {
+    display: flex; gap: 10px; align-items: flex-start; justify-content: space-between;
+    background: #fdf2f2; border-left: 4px solid #e74c3c; border-radius: 6px;
+    padding: 8px 10px; margin-bottom: 8px;
+}
+.obs-item-cuerpo { flex: 1; min-width: 0; }
+.obs-item-contexto { font-size: 0.8rem; font-weight: 600; color: #7f8c8d; }
+.obs-item-pregunta { font-size: 0.85rem; font-style: italic; color: #555; }
+.obs-item-desc { white-space: pre-wrap; word-break: break-word; }
+.obs-item-meta { font-size: 0.75rem; color: #95a5a6; margin-top: 4px; }
+.obs-item-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.obs-item-img { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; cursor: pointer; }

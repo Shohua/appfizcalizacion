@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         cargarPreguntasPorDefecto() {
             this.estado.preguntas = [
-                { id: 'O01', section: 'OBSERVACIONES GENERALES', subsection: '', question: '01. Observaciones adicionales', order: '1' }
+                { id: 'O01', section: 'OBSERVACIONES GENERALES', subsection: '', question: '¿Está conforme, sin observaciones adicionales?', order: '1' }
             ];
             this.construirEstructura();
         },
@@ -244,6 +244,9 @@ document.addEventListener("DOMContentLoaded", function() {
             document.getElementById('btnDictadoVoz').addEventListener('click', () => this.toggleDictadoModal());
             document.getElementById('modalNo').addEventListener('hidden.bs.modal', () => {
                 if (this.vozModal.activo) this.detenerDictadoModal();
+                // Si se cerró sin guardar, la pregunta vuelve a "Sí"
+                if (this.estado.preguntaActual) this.sincronizarPregunta(this.estado.preguntaActual.id, this.estado.preguntaActual.dormitorio);
+                this.estado.preguntaActual = null;
             });
 
             // FAB voz libre
@@ -471,6 +474,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 this.estado.observaciones.push(obs);
                 this.guardarAvance();
                 this.actualizarBadgeSeccion(obs.seccion, obs.dormitorio);
+                this.renderObservaciones();
                 this._resaltarSeccionAcordeon(obs.seccion, obs.dormitorioNum);
                 this.mostrarNotificacion(
                     `✅ Guardado en "${obs.seccion}"${obs.subseccion ? ' / ' + obs.subseccion : ''}`, 'success'
@@ -684,6 +688,7 @@ document.addEventListener("DOMContentLoaded", function() {
             this.guardarAvance();
             this._actualizarBandejaUI();
             this.actualizarBadgeSeccion(seccion, null);
+            this.renderObservaciones();
             this.mostrarNotificacion(`✅ Observación asignada a "${seccion}"`, 'success');
         },
 
@@ -878,10 +883,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
             this.crearSeccionAcordeon(cont, 'OBSERVACIONES GENERALES', null, false);
 
-            // Restaurar badges si hay observaciones previas
+            // Restaurar badges y respuestas si hay observaciones previas
             this.estado.observaciones.forEach(obs => {
                 this.actualizarBadgeSeccion(obs.seccion, obs.dormitorio);
             });
+            this.renderObservaciones();
         },
 
         crearSeccionAcordeon(cont, seccion, dormitorioNum = null, expandida = false) {
@@ -970,17 +976,32 @@ document.addEventListener("DOMContentLoaded", function() {
                     opt.textContent = txt;
                     sel.appendChild(opt);
                 });
+                const abrirModal = () => {
+                    this.estado.preguntaActual = {
+                        id: pregunta.id, seccion, subseccion,
+                        dormitorio: dormitorioNum, texto: pregunta.texto
+                    };
+                    this.mostrarModalNo();
+                };
                 sel.addEventListener('change', e => {
                     if (e.target.value === 'no') {
-                        this.estado.preguntaActual = {
-                            id: pregunta.id, seccion, subseccion,
-                            dormitorio: dormitorioNum, texto: pregunta.texto
-                        };
-                        this.mostrarModalNo();
+                        abrirModal();
+                    } else if (this.observacionesDePregunta(pregunta.id, dormitorioNum).length) {
+                        // Volver a "Sí" no borra nada: las observaciones se eliminan una a una
+                        this.mostrarNotificacion('Esta pregunta tiene observaciones. Elimínalas para dejarla en "Sí".', 'warning');
+                        e.target.value = 'no';
                     }
                 });
 
+                const lista = document.createElement('div');
+                lista.className = 'obs-pregunta-lista';
+                lista.dataset.obsPregunta = pregunta.id + '|' + (dormitorioNum || '');
+                lista.addEventListener('click', e => {
+                    if (e.target.closest('[data-accion="agregar-obs"]')) abrirModal();
+                });
+
                 div.appendChild(sel);
+                div.appendChild(lista);
                 container.appendChild(div);
             });
         },
@@ -1128,6 +1149,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             this.estado.observaciones.push(obs);
             this.actualizarBadgeSeccion(obs.seccion, obs.dormitorio);
+            this.renderObservaciones();
 
             try { this.guardarAvance(); } catch(e) {}
 
@@ -1149,6 +1171,101 @@ document.addEventListener("DOMContentLoaded", function() {
             }).length;
             badge.textContent = `${count} obs.`;
             badge.classList.toggle('has-obs', count > 0);
+        },
+
+        // ============================================
+        // VER Y ELIMINAR OBSERVACIONES
+        // ============================================
+        observacionesDePregunta(preguntaId, dormitorioNum) {
+            const depto = this.estado.departamentoActual?.numero;
+            return this.estado.observaciones.filter(o =>
+                o.preguntaId === preguntaId &&
+                o.departamento === depto &&
+                String(o.dormitorio || '') === String(dormitorioNum || '')
+            );
+        },
+
+        // Deja el select en "No" si la pregunta tiene observaciones, y en "Sí" si no tiene.
+        sincronizarPregunta(preguntaId, dormitorioNum) {
+            const key = preguntaId + '|' + (dormitorioNum || '');
+            const lista = document.querySelector(`[data-obs-pregunta="${key}"]`);
+            if (!lista) return;
+            const sel = lista.parentElement.querySelector('select.respuesta');
+            const n = this.observacionesDePregunta(preguntaId, dormitorioNum).length;
+            if (sel) sel.value = n > 0 ? 'no' : 'si';
+        },
+
+        _htmlObservacion(obs, conContexto) {
+            const esc = v => this._escaparHTML(v ?? '');
+            const contexto = conContexto
+                ? `<div class="obs-item-contexto">Depto ${esc(obs.departamento)} · ${esc(obs.seccion)}${obs.dormitorio ? ' ' + esc(obs.dormitorio) : ''}${obs.subseccion ? ' / ' + esc(obs.subseccion) : ''}</div>
+                   <div class="obs-item-pregunta">${esc(obs.preguntaTexto)}</div>`
+                : '';
+            const imgs = (obs.imagenes || []).map(src =>
+                `<img src="${src}" class="obs-item-img" data-ver-img alt="evidencia">`).join('');
+            return `
+                <div class="obs-item" data-obs-id="${esc(obs.id)}">
+                    <div class="obs-item-cuerpo">
+                        ${contexto}
+                        <div class="obs-item-desc">${esc(obs.descripcion)}</div>
+                        ${imgs ? `<div class="obs-item-imgs">${imgs}</div>` : ''}
+                        <div class="obs-item-meta"><i class="bi bi-clock"></i> ${new Date(obs.fecha).toLocaleString()}${obs.origen === 'voz' ? ' · 🎙️ voz' : ''}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-eliminar-obs="${esc(obs.id)}" title="Eliminar observación">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>`;
+        },
+
+        _enlazarAccionesObs(contenedor) {
+            contenedor.querySelectorAll('[data-eliminar-obs]').forEach(b =>
+                b.addEventListener('click', () => this.eliminarObservacion(b.dataset.eliminarObs)));
+            contenedor.querySelectorAll('[data-ver-img]').forEach(img =>
+                img.addEventListener('click', () => this.verImagenGrande(img.src)));
+        },
+
+        renderObservaciones() {
+            // 1. Bajo cada pregunta: sus observaciones en este departamento
+            document.querySelectorAll('[data-obs-pregunta]').forEach(lista => {
+                const [pid, dorm] = lista.dataset.obsPregunta.split('|');
+                const obs = this.observacionesDePregunta(pid, dorm || null);
+                lista.innerHTML = obs.length
+                    ? obs.map(o => this._htmlObservacion(o, false)).join('') +
+                      `<button type="button" class="btn btn-sm btn-link p-0" data-accion="agregar-obs"><i class="bi bi-plus-circle"></i> Agregar otra observación</button>`
+                    : '';
+                this._enlazarAccionesObs(lista);
+                this.sincronizarPregunta(pid, dorm || null);
+            });
+
+            // 2. Panel general: todas las observaciones guardadas, por departamento
+            const panel = document.getElementById('panelObservaciones');
+            const cuerpo = document.getElementById('panelObservacionesLista');
+            const contador = document.getElementById('panelObservacionesCount');
+            if (!panel || !cuerpo) return;
+            const todas = this.estado.observaciones;
+            if (contador) contador.textContent = todas.length;
+            panel.style.display = todas.length ? 'block' : 'none';
+            const porDepto = {};
+            todas.forEach(o => { (porDepto[o.departamento] = porDepto[o.departamento] || []).push(o); });
+            cuerpo.innerHTML = Object.entries(porDepto).map(([depto, lista]) => `
+                <div class="obs-grupo">
+                    <div class="obs-grupo-titulo">Departamento ${this._escaparHTML(depto)} <span class="badge bg-secondary">${lista.length}</span></div>
+                    ${lista.map(o => this._htmlObservacion(o, true)).join('')}
+                </div>`).join('');
+            this._enlazarAccionesObs(cuerpo);
+        },
+
+        eliminarObservacion(id) {
+            const idx = this.estado.observaciones.findIndex(o => o.id === id);
+            if (idx < 0) return;
+            const obs = this.estado.observaciones[idx];
+            if (!confirm(`¿Eliminar esta observación?\n\n"${obs.descripcion.slice(0, 120)}"`)) return;
+            this.estado.observaciones.splice(idx, 1);
+            this.guardarAvance();
+            this.actualizarBadgeSeccion(obs.seccion, obs.dormitorio);
+            if (obs.dormitorio) this.actualizarBadgeSeccion(obs.seccion, null);
+            this.renderObservaciones();
+            this.mostrarNotificacion('Observación eliminada', 'info');
         },
 
         // ============================================
@@ -1218,6 +1335,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
 
                 this._actualizarBandejaUI();
+                this.renderObservaciones();
             } catch(e) {
                 localStorage.removeItem(this.CONFIG.STORAGE_KEY);
             }
@@ -1439,6 +1557,7 @@ document.addEventListener("DOMContentLoaded", function() {
             document.getElementById('finalizarContainer').style.display = 'none';
             document.getElementById('btnVozLibre').style.display = 'none';
             document.getElementById('bandejaPendientes').style.display = 'none';
+            this.renderObservaciones();
 
             localStorage.removeItem(this.CONFIG.STORAGE_KEY);
             localStorage.removeItem('csvPersonalizado');

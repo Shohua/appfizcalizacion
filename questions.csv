@@ -1,14 +1,14 @@
 ﻿id;section;subsection;question;order
 A01;A. COCINA;01. Muro;¿Están nivelados los muros?;1
-A02;A. COCINA;01. Muro;¿Presentan grietas o fisuras?;2
+A02;A. COCINA;01. Muro;¿Los muros están libres de grietas y fisuras?;2
 A03;A. COCINA;01. Muro;¿El acabado es uniforme y sin imperfecciones?;3
 A04;A. COCINA;02. Tabiquería;¿La tabiquería está correctamente instalada?;1
-A05;A. COCINA;02. Tabiquería;¿Hay daños visibles en la tabiquería?;2
+A05;A. COCINA;02. Tabiquería;¿La tabiquería está libre de daños visibles?;2
 A06;A. COCINA;02. Tabiquería;¿Presenta alineación correcta?;3
-A07;A. COCINA;03. Cielo;¿El cielo presenta grietas o imperfecciones?;1
+A07;A. COCINA;03. Cielo;¿El cielo está libre de grietas e imperfecciones?;1
 A08;A. COCINA;03. Cielo;¿Está nivelado y uniforme?;2
 A09;A. COCINA;04. Corniza;¿La corniza está bien instalada y nivelada?;1
-A10;A. COCINA;04. Corniza;¿Presenta daños o faltantes?;2
+A10;A. COCINA;04. Corniza;¿La corniza está completa y sin daños?;2
 A11;A. COCINA;05. Pintura Esmalte Cielo - Muro;¿La pintura está uniforme sin manchas o faltantes?;1
 A12;A. COCINA;05. Pintura Esmalte Cielo - Muro;¿El color es el especificado?;2
 A13;A. COCINA;06. Cerámica - Frague Muro;¿Las cerámicas están correctamente instaladas?;1
@@ -36,7 +36,7 @@ A34;A. COCINA;14. Sifón Lavaplatos;¿El sifón está bien instalado y sin fugas
 A35;A. COCINA;16. Llave de Corte;¿La llave de corte funciona correctamente?;1
 A36;A. COCINA;17 . Red de Gas;¿La instalación de gas está correcta y sin fugas?;1
 A37;A. COCINA;18. Limpieza;¿El área está completamente limpia?;1
-A38;A. COCINA;19. Otros;¿Hay otros aspectos a señalar en esta área?;1
+A38;A. COCINA;19. Otros;¿El área está conforme, sin otros aspectos que señalar?;1
 B01;B. LOGIA;01. Muro;¿Los muros están nivelados y sin daños?;1
 B02;B. LOGIA;02. Tabiquería;¿La tabiquería está correctamente instalada?;1
 B03;B. LOGIA;03. Cielo;¿El cielo está en buen estado?;1
@@ -57,7 +57,7 @@ B17;B. LOGIA;21. Llave de Corte;¿La llave de corte funciona?;1
 B18;B. LOGIA;22. Calefont;¿El calefont funciona correctamente?;1
 B19;B. LOGIA;23. Red de Gas;¿La instalación de gas está correcta?;1
 B20;B. LOGIA;25. Limpieza;¿El área está limpia?;1
-B21;B. LOGIA;26. Otros;¿Hay otros aspectos a señalar?;1
+B21;B. LOGIA;26. Otros;¿El área está conforme, sin otros aspectos que señalar?;1
 C01;C. ESTAR COMEDOR;01. Muro;¿Los muros están en buen estado?;1
 C02;C. ESTAR COMEDOR;02. Tabiquería;¿La tabiquería está correcta?;1
 C03;C. ESTAR COMEDOR;03. Cielo;¿El cielo está en buen estado?;1
@@ -78,7 +78,7 @@ C17;C. ESTAR COMEDOR;16. Centro de Luz;¿El centro de luz funciona?;1
 C18;C. ESTAR COMEDOR;16. Centro de Luz;¿las Tapa ciegas estan correctamente instaladas?;2
 C19;C. ESTAR COMEDOR;17. Tablero Eléctrico;¿El tablero eléctrico está correcto?;1
 C20;C. ESTAR COMEDOR;18. Limpieza;¿El área está limpia?;1
-C21;C. ESTAR COMEDOR;19. Otros;¿Hay otros aspectos a señalar?;1
+C21;C. ESTAR COMEDOR;19. Otros;¿El área está conforme, sin otros aspectos que señalar?;1
 D01;D. TERRAZA;01. Muro;¿El muro esta en buen estado?;1
 D02;D. TERRAZA;02. Tabiquería;¿La tabiquería está correcta?;1
 D03;D. TERRAZA;03. Cielo;¿El cielo está en buen estado?;1
@@ -88,7 +88,7 @@ D06;D. TERRAZA;16. Centro de Luz;¿las Tapa ciegas estan correctamente instalada
 D07;D. TERRAZA;07. Pintura Muro;¿La pintura está bien aplicada?;1
 D08;D. TERRAZA;08. Baranda;¿La baranda está bien instalada y segura?;1
 D09;D. TERRAZA;18. Limpieza;¿El área está limpia?;1
-D10;D. TERRAZA;19. Otros;¿Hay otros aspectos a señalar?;1
+D10;D. TERRAZA;19. Otros;¿El área está conforme, sin otros aspectos que señalar?;1
 E01;E. BAÑO;01. Muro;¿Los muros están en buen estado?;1
 E02;E. BAÑO;02. Tabiquería;¿La tabiquería está correcta?;1
 E03;E. BAÑO;03. Cielo;¿El cielo está en buen estado?;1
@@ -121,7 +121,7 @@ E29;E. BAÑO;22. Lavamanos;¿La grifería funciona sin fugas?;3
 E30;E. BAÑO;23. Accesorios - Toallero - Jabonera - Porta Papel;¿Los accesorios están bien instalados?;1
 E31;E. BAÑO;24. Celosia;¿La celosía funciona correctamente?;1
 E32;E. BAÑO;26. Limpieza;¿El baño está completamente limpio?;1
-E33;E. BAÑO;27. Otros;¿Hay otros aspectos a señalar?;1
+E33;E. BAÑO;27. Otros;¿El área está conforme, sin otros aspectos que señalar?;1
 F01;F. DORMITORIO;01. Muro;¿Los muros están en buen estado?;1
 F02;F. DORMITORIO;02. Tabiquería;¿La tabiquería está correcta?;1
 F03;F. DORMITORIO;03. Cielo;¿El cielo está en buen estado?;1
@@ -138,6 +138,6 @@ F13;F. DORMITORIO;14. Enchufes - Interruptor;¿Los enchufes funcionan?;1
 F14;F. DORMITORIO;14. Enchufes - Interruptor;¿Los interruptores operan bien?;2
 F15;F. DORMITORIO;15. Centro de Luz;¿El centro de luz funciona?;1
 F16;F. DORMITORIO;16. Limpieza;¿El dormitorio está completamente limpio?;1
-F17;F. DORMITORIO;17. Otros;¿Hay otros aspectos a señalar?;1
-O01;OBSERVACIONES GENERALES;;01. Observaciones adicionales;1
-O02;OBSERVACIONES GENERALES;;02. Comentarios finales;1
+F17;F. DORMITORIO;17. Otros;¿El área está conforme, sin otros aspectos que señalar?;1
+O01;OBSERVACIONES GENERALES;;¿Está conforme, sin observaciones adicionales?;1
+O02;OBSERVACIONES GENERALES;;¿Está conforme, sin comentarios finales?;1
